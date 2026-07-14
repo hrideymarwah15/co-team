@@ -1,0 +1,325 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "createdAt": "2026-07-01T00:00:00Z",
+    "lastUpdatedAt": "2026-07-01T00:00:00Z",
+    "description": "Persistent session memory for Co-Team monorepo. Update after every sub-task or code modification.",
+    "repoRoot": "/Users/hridey/Desktop/01_Active_Projects/extension"
+  },
+
+  "architecture": {
+    "monorepoType": "npm workspaces + Turborepo",
+    "buildTool": "turbo@^2.0.0",
+    "language": "TypeScript 5.9",
+    "testRunner": "vitest@^2.1.0",
+    "nodeRequired": ">=20.0.0",
+    "version": "0.5.0",
+    "packages": {
+      "@co-team/core": {
+        "path": "packages/core",
+        "role": "Platform-agnostic multi-agent AI orchestration engine",
+        "entrypoint": "src/index.ts",
+        "dist": "dist/",
+        "built": true
+      },
+      "@co-team/cli": {
+        "path": "packages/cli",
+        "role": "Standalone CLI — coteam init | run | server",
+        "entrypoint": "src/index.ts",
+        "commands": ["init", "run \"<task>\"", "server [--port <n>]"]
+      },
+      "@co-team/server": {
+        "path": "packages/server",
+        "role": "Express server + SSE streaming + web dashboard",
+        "entrypoint": "src/index.ts",
+        "endpoints": ["/", "/api/run (SSE)", "/api/status", "/api/workspace"]
+      },
+      "@co-team/vscode-extension": {
+        "path": "packages/vscode-extension",
+        "role": "VS Code extension — sidebar webview + commands",
+        "entrypoint": "src/extension.ts",
+        "commands": [
+          "coTeam.start", "coTeam.selfImprove", "coTeam.setApiKey",
+          "coTeam.systemStatus", "coTeam.gitSnapshot", "coTeam.toggleGitCheckpoint",
+          "coTeam.managePersonas", "coTeam.semanticCommit", "coTeam.rollbackLastCheckpoint"
+        ]
+      }
+    }
+  },
+
+  "corePipeline": {
+    "name": "Super AI v5 — Parallel Multi-Model Architecture",
+    "maxIterations": 3,
+    "stages": [
+      {
+        "step": 1,
+        "name": "Perception",
+        "file": "src/perception/perceptionEngine.ts",
+        "inputs": ["task string"],
+        "outputs": ["PerceptionResult: goals, context, memories, complexity, suggestedParallelCount"],
+        "datasources": [
+          "contextExtractor.extract(task)",
+          "goalIdentifier.identify(task)",
+          "sqliteProxy.retrieveRelevant(task, 3)",
+          "repoMapGenerator.generate()",
+          "memoryBank.read()",
+          "enhancedRepoMap.generate(task, 1024)",
+          "vectorMemory.hybridSearch(task, 5)"
+        ],
+        "knownIssues": [
+          "Memory concatenation without token budget or compaction at lines 141-163",
+          "artifactContext injected without size limit at line 165-166"
+        ]
+      },
+      {
+        "step": 2,
+        "name": "Parallel Reasoning",
+        "files": ["src/reasoning/modelPlanner.ts", "src/reasoning/parallelEngine.ts"],
+        "inputs": ["PerceptionResult", "ModelTaskConfig[]"],
+        "outputs": ["CandidateOutput[]"],
+        "roles": ["coder", "planner", "coder2", "executive", "designer", "docs"],
+        "knownIssues": [
+          "Roles hardcoded in modelPlanner.ts lines 29-140",
+          "No antithesis/judge roles yet",
+          "No adversarial step between evaluation and synthesis"
+        ]
+      },
+      {
+        "step": 3,
+        "name": "Evaluation",
+        "file": "src/evaluation/evaluator.ts",
+        "inputs": ["CandidateOutput[]", "PerceptionResult"],
+        "outputs": ["EvaluationResult[]"],
+        "scorers": ["accuracy (0.35)", "cost (0.15)", "confidence (0.20)", "userPreference (0.10)", "historicalSuccess (0.20)"],
+        "knownIssues": [
+          "Mechanical scoring, no adversarial reasoning",
+          "shouldMerge() is a simple threshold check — no semantic sense check",
+          "Binary select/reject — no nuanced verdict"
+        ]
+      },
+      {
+        "step": 4,
+        "name": "Synthesis",
+        "file": "src/synthesis/synthesisEngine.ts",
+        "inputs": ["CandidateOutput[]", "EvaluationResult[]"],
+        "outputs": ["SynthesisResult"],
+        "methods": ["select-best", "merge", "adversarial (planned)"],
+        "knownIssues": [
+          "mergeCandidates() is naive section-based concatenation (lines 110-150)",
+          "No resolution of conflicting approaches — just prefer higher-ranked"
+        ]
+      },
+      {
+        "step": 5,
+        "name": "Execution",
+        "files": ["src/executor/executor.ts", "src/executor/commandExecutor.ts"],
+        "inputs": ["SynthesisResult.output"],
+        "outputs": ["ExecutionResult"],
+        "parses": ["FILES_TO_CREATE blocks", "FILES_TO_DELETE blocks"],
+        "knownIssues": [
+          "No SandboxPolicy integration — executor writes without policy validation",
+          "No file content validation (secrets, dangerous patterns)",
+          "No .env / secrets file filtering",
+          "CommandExecutor uses its own weaker allowlist (prefix-based, not regex)"
+        ]
+      },
+      {
+        "step": 6,
+        "name": "AutoDebug (feedback loop)",
+        "file": "src/debug/autoDebugEngine.ts",
+        "inputs": ["ExecutionResult"],
+        "outputs": ["DebugResult (allFixed, totalIssuesFound, summary)"],
+        "behavior": "Runs `npm run build` + `npm test`, parses errors, retries up to MAX_ITERATIONS=3"
+      }
+    ]
+  },
+
+  "providers": {
+    "supported": ["OpenRouter", "Ollama"],
+    "removed": ["Copilot (removed in v5)"],
+    "modes": {
+      "turbo": "Ollama first (local, fastest) → OpenRouter fallback",
+      "balanced": "Ollama → OpenRouter (default)",
+      "full": "Ollama → OpenRouter",
+      "free": "OpenRouter → Ollama",
+      "local": "Ollama only → OpenRouter if unavailable"
+    },
+    "availabilityCache": "60s TTL",
+    "models": {
+      "local_ollama": ["kimi-k2.5-thinking", "deepseek-coder-v2", "qwen2.5-coder:14b", "qwen2.5-coder:7b", "codellama:13b"],
+      "free_openrouter": [
+        "google/gemini-2.5-flash:free", "google/gemini-2.5-pro:free",
+        "deepseek/deepseek-r1:free", "deepseek/deepseek-chat:free",
+        "qwen/qwen-2.5-72b-instruct:free", "meta-llama/llama-4-maverick:free",
+        "mistralai/mistral-small-3.1-24b-instruct:free", "nvidia/llama-3.1-nemotron-70b:free"
+      ]
+    }
+  },
+
+  "memorySystems": {
+    "count": 5,
+    "fragmented": true,
+    "systems": {
+      "Memory": { "file": "src/memory/memory.ts", "storage": "JSON file", "purpose": "Conversation history, token stats, quality scores", "api": ["store()", "search()", "getStats()"] },
+      "MemoryBank": { "file": "src/memory/memoryBank.ts", "storage": "6 Markdown files in .coteam/memory/", "purpose": "Long-horizon project state", "api": ["read()", "update()", "init()"] },
+      "SqliteMemoryProxy": { "file": "src/memory/sqliteMemoryProxy.ts", "storage": "SQLite DB", "purpose": "Facts, rules, decisions with embeddings", "api": ["storeMemory()", "retrieveRelevant()"] },
+      "VectorMemoryStore": { "file": "src/memory/vectorMemory.ts", "storage": "SQLite DB", "purpose": "Code chunks with BM25+embedding hybrid search", "api": ["indexFile()", "hybridSearch()"] },
+      "ProjectMemory": { "file": "src/memory/projectMemory.ts", "storage": "JSON / vscode globalState", "purpose": "Conventions, issues, dependencies, project profile", "api": ["addConvention()", "buildContext()"] }
+    },
+    "duplications": [
+      "cosineSimilarity() duplicated in sqliteMemoryProxy.ts (lines 65-76) AND vectorMemory.ts (lines 356-367)",
+      "getEmbedding() duplicated in both files with identical Ollama API calls"
+    ],
+    "gaps": [
+      "No unified query interface — perception engine calls each system manually",
+      "No token budget enforcement across systems",
+      "No compaction step between perception and reasoning"
+    ]
+  },
+
+  "platformAbstraction": {
+    "file": "src/platform/index.ts",
+    "interfaces": ["IWorkspace", "IConfigProvider", "IDiagnosticsProvider", "IFileSystem", "IProcessManager", "IGitManager", "IMCPBridge", "IWindow", "IStatusBar"],
+    "contextType": "PlatformContext",
+    "registrationFns": ["setPlatformContext()", "getPlatformContext()", "hasPlatformContext()"],
+    "adapters": {
+      "vscode": "packages/vscode-extension/src/platform/vscodeAdapter.ts"
+    },
+    "status": "Interfaces defined and partially adopted. Many files still use deprecated backward-compat helpers (getWorkspaceRoot(), showInfo(), etc.)",
+    "missingAdapters": ["CLI adapter (Node.js process)", "Server adapter (Express context)"]
+  },
+
+  "config": {
+    "file": "src/core/config.ts",
+    "globalConfigFile": "~/.coteam.json",
+    "envFile": ".env in workspaceRoot",
+    "envVars": ["COTEAM_MODE", "OPENROUTER_API_KEY", "COTEAM_OPENROUTER_API_KEY", "OLLAMA_ENDPOINT", "OLLAMA_MODEL", "COTEAM_AUTO_GIT_CHECKPOINT"],
+    "knownIssues": [
+      "ConfigManager.cachedConfig is a static singleton — can't have per-instance configs",
+      "Config reload requires process restart (no hot-reload)",
+      "No validation/schema enforcement on config file"
+    ]
+  },
+
+  "mcpSystem": {
+    "clients": ["src/mcp/mcpClient.ts (primary, SDK-based)", "src/runtime/mcpBridge.ts (legacy, still active)"],
+    "dualSystemProblem": "Both MCPBridge and MCPClient instantiated in orchestrator.ts lines 190-191",
+    "securityGaps": [
+      "Tool descriptions injected verbatim into LLM prompts — prompt injection vector",
+      "Tool results not sanitized — external server output re-injected into context",
+      "parseToolCalls() uses fragile regex with JSON.parse + mangling transformations",
+      "No rate limiting on tool calls per server",
+      "No response content-type validation or size limits",
+      "No server identity verification (cert/auth)"
+    ]
+  },
+
+  "sandboxSystem": {
+    "systems": {
+      "SandboxPolicy": { "file": "src/runtime/sandboxPolicy.ts", "blocklist": "22 patterns", "allowlist": "24 commands (regex)", "pathContainment": true, "auditTrail": true },
+      "CommandExecutorAllowlist": { "file": "src/executor/commandExecutor.ts", "blocklist": "11 patterns (weaker)", "allowlist": "prefix-based (less precise)", "pathContainment": false, "auditTrail": false }
+    },
+    "gaps": [
+      "Two parallel sandbox systems — CommandExecutor does NOT use SandboxPolicy",
+      "SandboxPolicy allows ../ in read commands (git, find, grep, ls) — can read outside workspace",
+      "Executor writes files without any SandboxPolicy validation",
+      "No file content validation before write",
+      "SelfMod uses execSync directly — bypasses all sandboxing (selfmod.ts line 59)",
+      "No MCP command sandbox layer"
+    ]
+  },
+
+  "selfModSystem": {
+    "file": "src/selfmod/selfmod.ts",
+    "securityIssues": [
+      "Line 59: execSync(buildCommand) — unsandboxed command execution",
+      "Lines 172-181: fs.writeFileSync() writes LLM-generated code without AST/type validation",
+      "Lines 87-90: evolveCoreLogic() can modify orchestrator.ts itself — extremely dangerous",
+      "Hardcoded model preference: gpt-4o-mini at line 144"
+    ],
+    "promptEvolution": {
+      "file": "src/evolution/promptEvolutionEngine.ts",
+      "hardcoded": {
+        "MIN_RUNS_BEFORE_EVOLUTION": 5,
+        "SCORE_THRESHOLD": 70,
+        "EVOLUTION_COOLDOWN_MS": 3600000,
+        "issueCategories": "hardcoded strings at lines 234-238, not derived from actual failure data"
+      },
+      "securityIssues": [
+        "LLM-generated prompt variants accepted if length >= 100 — no semantic validation",
+        "No prompt injection detection in evolved prompts"
+      ]
+    }
+  },
+
+  "workflowSystem": {
+    "name": "GSD-Core",
+    "files": ["src/workflow/gsdEngine.ts", "src/workflow/workflowRegistry.ts", "src/workflow/types.ts", "src/workflow/taskDecomposer.ts", "src/workflow/validationGate.ts"],
+    "phases": ["setup", "planning", "execution", "verification", "milestone"],
+    "stepTypes": ["perception", "planning", "coding", "design", "review", "testing", "documentation", "deployment", "commit", "validation"],
+    "validationGateTypes": ["quality-threshold", "build-passes", "typecheck-passes", "lint-passes", "test-passes", "review-approved", "file-exists", "git-clean", "custom"],
+    "status": "Implemented but GSD execution only orchestrates steps — falls back to run() for actual output at orchestrator.ts line 749"
+  },
+
+  "contextWindowManager": {
+    "file": "src/context/contextWindowManager.ts",
+    "defaultThreshold": 58,
+    "defaultMaxTokens": 128000,
+    "compactionStrategies": "Available but not wired into SystemPromptBuilder",
+    "status": "Active at step boundaries in orchestrator.ts, but SystemPromptBuilder still injects memory verbatim"
+  },
+
+  "testCoverage": {
+    "existing": [
+      "src/__tests__/memory/memoryBank.test.ts",
+      "src/__tests__/context/workspace.test.ts",
+      "src/__tests__/context/repoMap.test.ts",
+      "src/__tests__/perception/perceptionEngine.test.ts",
+      "src/__tests__/perception/memoryRetriever.test.ts"
+    ],
+    "missing": [
+      "Evaluator, SynthesisEngine, ParallelEngine",
+      "SelfModEngine, PromptEvolutionEngine",
+      "MCPClient, MCPBridge, MCPConfigLoader",
+      "SandboxPolicy, CommandExecutor, Executor",
+      "CriticSystem, FeedbackLoop"
+    ]
+  },
+
+  "keyDecisions": [
+    { "id": "ADR-001", "decision": "GSD-Core as workflow engine — @opengsd/gsd-core", "status": "Accepted" },
+    { "id": "ADR-002", "decision": "Planning artifacts as markdown in .planning/", "status": "Accepted" },
+    { "id": "v5", "decision": "Removed Copilot + sequential agent pipeline; replaced with Perception→ParallelReasoning→Evaluation→Synthesis→Execution" },
+    { "id": "providers", "decision": "OpenRouter (free tier) + Ollama (local) only — no paid providers in default config" },
+    { "id": "platform", "decision": "Platform abstraction layer in src/platform/index.ts — IWorkspace, IFileSystem, IWindow, etc. — allows running in CLI/server/extension contexts" }
+  ],
+
+  "activeTaskStack": {
+    "current": "Deep scan + memory establishment + optimization plan creation",
+    "status": "COMPLETE",
+    "completedAt": "2026-07-01T00:00:00Z",
+    "deliverables": [
+      "coteam-memory.json — machine-readable session memory (this file)",
+      "coteam-memory.md — human-readable companion with pipeline diagrams, security issues, gap analysis",
+      "coteam-optimization-plan.md — world-class 5-phase modification plan (P1 Security → P2 Platform → P3 Memory → P4 Adversarial → P5 Evolution + P6 Tests)"
+    ],
+    "nextSteps": [
+      "P1: Start with security hardening — create mcpSanitizer.ts (highest impact, no dependencies)",
+      "P1: Create fileWritePolicy.ts and wire into executor.ts",
+      "P1: Consolidate CommandExecutor into SandboxPolicy",
+      "P1: Fix selfmod.ts:59 execSync → processManager",
+      "P2: Create nodeAdapter.ts and wire into CLI + Server entry points",
+      "Run: /plan-phase to create detailed task breakdown for P1"
+    ]
+  },
+
+  "planningDocs": {
+    ".planning/PROJECT.md": "Project overview",
+    ".planning/REQUIREMENTS.md": "Requirements",
+    ".planning/ROADMAP.md": "All 7 milestones completed (M1-M7)",
+    ".planning/STATE.md": "Setup Complete — next action: run /plan-phase",
+    ".planning/DECISIONS.md": "ADR-001, ADR-002",
+    ".planning/TASKS.md": "To be populated by Planner",
+    ".planning/codebase/CONCERNS.md": "Deep architectural concern audit (2026-06-13): 5 major concern areas"
+  }
+}

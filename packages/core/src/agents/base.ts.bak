@@ -1,0 +1,144 @@
+/**
+ * Base Agent — Token-Efficient Multi-Provider Agent
+ * Uses compressed context, smart summaries, provider routing.
+ * Each agent gets only the context it needs — no bloat.
+ */
+import { ModelRouter } from '../providers/router';
+import { LLMResponse } from '../providers/types';
+import { Compressor } from '../context/compressor';
+
+export type AgentRole = 'planner' | 'coder' | 'designer' | 'docs' | 'business';
+
+export const SUMMARY_KEYS: Record<AgentRole, string> = {
+    planner: 'PLANNER_SUMMARY',
+    coder: 'DEV_SUMMARY',
+    designer: 'DESIGN_SUMMARY',
+    docs: 'DOC_SUMMARY',
+    business: 'BIZ_SUMMARY',
+};
+
+/** Token budgets per role: coders need more, planners less */
+const ROLE_TOKEN_BUDGETS: Record<AgentRole, { prompt: number; output: number; contextPerAgent: number }> = {
+    planner:  { prompt: 3000, output: 4096, contextPerAgent: 200 },
+    coder:    { prompt: 5000, output: 8192, contextPerAgent: 400 },
+    designer: { prompt: 3000, output: 4096, contextPerAgent: 200 },
+    docs:     { prompt: 3000, output: 4096, contextPerAgent: 250 },
+    business: { prompt: 2500, output: 2048, contextPerAgent: 150 },
+};
+
+export interface AgentResult {
+    role: AgentRole;
+    output: string;
+    keyInsights: string[];
+    executiveSummary: string;
+    summaryKey: string;
+    timestamp: number;
+    tokens: { input: number; output: number };
+    model: string;
+    provider: string;
+}
+
+export interface TaskContext {
+    task: string;
+    conversationHistory: AgentResult[];
+    workspaceContext?: string;
+}
+
+export class BaseAgent {
+    public readonly summaryKey: string;
+    private readonly budget: { prompt: number; output: number; contextPerAgent: number };
+
+    constructor(
+        public readonly role: AgentRole,
+        private readonly agentPrompt: string,
+        private readonly systemRules: string,
+        private readonly router: ModelRouter,
+    ) {
+        this.summaryKey = SUMMARY_KEYS[role];
+        this.budget = ROLE_TOKEN_BUDGETS[role];
+    }
+
+    async run(task: string, context: TaskContext): Promise<AgentResult> {
+        const prompt = this.buildPrompt(task, context);
+
+        const response: LLMResponse = await this.router.send(
+            [{ role: 'user', content: prompt }],
+            this.role,
+            { maxTokens: this.budget.output },
+        );
+
+        const output = response.text;
+
+        return {
+            role: this.role,
+            output,
+            keyInsights: this.extractInsights(output),
+            executiveSummary: this.extractSummary(output),
+            summaryKey: this.summaryKey,
+            timestamp: Date.now(),
+            tokens: { input: response.inputTokens, output: response.outputTokens },
+            model: response.model,
+            provider: response.provider,
+        };
+    }
+
+    private buildPrompt(task: string, context: TaskContext): string {
+        const parts: string[] = [];
+
+        // Role and rules (always included, highest priority)
+        parts.push(`ROLE: ${this.role.toUpperCase()} AGENT\n\nSYSTEM RULES:\n${this.systemRules}\n\n${this.agentPrompt}`);
+
+        // Task (highest priority)
+        parts.push(task);
+
+        // Output format instruction with quality reminders
+        const qualityReminder = this.role === 'coder'
+            ? `\nREMINDER: Use latest APIs only. createRoot not ReactDOM.render. new OpenAI() not OpenAIApi. Express needs cors+helmet. Include ALL deps in package.json.`
+            : '';
+        parts.push(`Return structured markdown. End with:\n## ${this.summaryKey}\n<2-3 sentence summary for the executive>${qualityReminder}`);
+
+        // Previous agent outputs — compressed with role-appropriate budget
+        if (context.conversationHistory.length > 0) {
+            const summaries = context.conversationHistory.map(r => {
+                const budget = (this.role === 'coder' && r.role === 'planner')
+                    ? this.budget.contextPerAgent * 2
+                    : this.budget.contextPerAgent;
+                return `[${r.role.toUpperCase()}] ${r.summaryKey}: ${Compressor.compressAgentOutput(r.output, budget)}`;
+            }).join('\n');
+            parts.push(`PREVIOUS AGENTS (summaries only):\n${summaries}`);
+        }
+
+        // Workspace context (if available, lower priority but more space for coder)
+        if (context.workspaceContext) {
+            parts.push(`WORKSPACE:\n${context.workspaceContext}`);
+        }
+
+        // Build within token budget
+        return Compressor.buildPrompt(parts, this.budget.prompt);
+    }
+
+    private extractInsights(output: string): string[] {
+        const section = output.match(/##\s*(?:Key Insights|Key Tasks|Insights|Technical Solution|Key Decisions)\n([\s\S]*?)(?=\n## |$)/i);
+        if (section) {
+            return section[1].split('\n').map(l => l.replace(/^[-*•]\s*/, '').trim()).filter(l => l.length > 0).slice(0, 8);
+        }
+        const bullets = output.match(/^[-*•]\s+.+$/gm);
+        return (bullets || []).slice(0, 8).map(b => b.replace(/^[-*•]\s*/, '').trim());
+    }
+
+    private extractSummary(output: string): string {
+        const pattern = new RegExp(`## ${this.summaryKey}\\s*\\n([\\s\\S]*?)(?=\\n## |$)`, 'i');
+        const match = output.match(pattern);
+        if (match) {
+            return match[1].trim();
+        }
+
+        const fallback = output.match(/## (?:Executive Summary|Summary)\n([\s\S]*?)(?=\n## |$)/i);
+        if (fallback) {
+            return fallback[1].trim();
+        }
+
+        // Last resort: first 300 chars
+        return output.slice(0, 300).trim();
+    }
+}

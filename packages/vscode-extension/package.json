@@ -1,0 +1,186 @@
+{
+  "name": "@co-team/vscode-extension",
+  "displayName": "Co-Team",
+  "description": "All-in-one multi-agent AI coding team. Smart routing to OpenRouter/Ollama, self-correcting feedback loop, unsupervised learning, and 100x+ token efficiency.",
+  "version": "0.5.0",
+  "publisher": "co-team",
+  "engines": {
+    "vscode": "^1.109.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "extensionDependencies": [],
+  "contributes": {
+    "configuration": {
+      "title": "Co-Team",
+      "properties": {
+        "coTeam.mode": {
+          "type": "string",
+          "default": "balanced",
+          "enum": [
+            "turbo",
+            "balanced",
+            "full",
+            "free",
+            "local"
+          ],
+          "enumDescriptions": [
+            "\u26a1 Single LLM call \u2014 fastest, most token-efficient",
+            "\u2696\ufe0f Smart routing \u2014 Ollama/OpenRouter, auto-fallback",
+            "\ud83d\udd25 All agents \u2014 full multi-agent pipeline",
+            "\ud83c\udd93 OpenRouter only \u2014 zero cost",
+            "\ud83c\udfe0 Ollama only \u2014 fully offline, local models"
+          ],
+          "description": "Agent routing mode. Turbo=1 call, Balanced=smart routing, Full=all agents, Free=OpenRouter, Local=Ollama."
+        },
+        "coTeam.openRouterApiKey": {
+          "type": "string",
+          "default": "",
+          "description": "OpenRouter API key for free models. Get one at https://openrouter.ai/keys (free tier available)."
+        },
+        "coTeam.ollamaEndpoint": {
+          "type": "string",
+          "default": "http://localhost:11434",
+          "description": "Ollama API endpoint. Default: http://localhost:11434"
+        },
+        "coTeam.ollamaModel": {
+          "type": "string",
+          "default": "",
+          "description": "Preferred Ollama model (e.g., deepseek-coder-v2, qwen2.5-coder:7b, codellama:13b). Leave blank for auto-detect."
+        },
+        "coTeam.autoGitCheckpoint": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically create git checkpoints (branch + snapshot) before Co-Team modifies files, and semantic commits after execution. Enables easy undo of AI changes."
+        },
+        "coTeam.customModes": {
+          "type": "array",
+          "default": [],
+          "description": "Custom agent personas. Each persona has: name, displayName, description, systemPrompt, roleAffinity, keywords, summaryKey, enabled. Define custom AI modes like Architect, Reviewer, Security Auditor.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Persona identifier (e.g., 'architect')"
+              },
+              "displayName": {
+                "type": "string",
+                "description": "Display name (e.g., 'Architect')"
+              },
+              "description": {
+                "type": "string",
+                "description": "What this persona does"
+              },
+              "systemPrompt": {
+                "type": "string",
+                "description": "Custom system prompt for this persona"
+              },
+              "roleAffinity": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Built-in roles this persona enhances"
+              },
+              "keywords": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Keywords that trigger this persona"
+              },
+              "summaryKey": {
+                "type": "string",
+                "description": "Output summary marker (e.g., 'ARCHITECT_SUMMARY')"
+              },
+              "enabled": {
+                "type": "boolean",
+                "description": "Whether this persona is active"
+              }
+            }
+          }
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "coTeam",
+          "title": "Co-Team",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "coTeam": [
+        {
+          "type": "webview",
+          "id": "coTeam.sidebar",
+          "name": "Co-Team"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "coTeam.start",
+        "title": "Co-Team: Open Panel"
+      },
+      {
+        "command": "coTeam.selfImprove",
+        "title": "Co-Team: Self-Improve (Analyze & Optimize Own Code)"
+      },
+      {
+        "command": "coTeam.setApiKey",
+        "title": "Co-Team: Set OpenRouter API Key"
+      },
+      {
+        "command": "coTeam.systemStatus",
+        "title": "Co-Team: System Status (Super Controller Diagnostics)"
+      },
+      {
+        "command": "coTeam.gitSnapshot",
+        "title": "Co-Team: Create Git Snapshot (Version Rollback Point)"
+      },
+      {
+        "command": "coTeam.toggleGitCheckpoint",
+        "title": "Co-Team: Toggle Auto Git Checkpoint (Enable/Disable Safety Snapshots)"
+      },
+      {
+        "command": "coTeam.managePersonas",
+        "title": "Co-Team: Manage Custom Personas (Enable/Disable Agent Modes)"
+      },
+      {
+        "command": "coTeam.semanticCommit",
+        "title": "Co-Team: Create Semantic Commit (AI-Generated Commit Message)"
+      },
+      {
+        "command": "coTeam.rollbackLastCheckpoint",
+        "title": "Co-Team: Rollback to Last Git Checkpoint (Undo AI Changes)"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-web.js",
+    "dev": "tsc -w -p tsconfig.json",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "package": "vsce package",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.3",
+    "@types/vscode": "^1.109.0",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.0",
+    "vsce": "^2.15.0"
+  },
+  "dependencies": {
+    "@co-team/core": "*"
+  },
+  "license": "MIT"
+}

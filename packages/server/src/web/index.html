@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Co-Team Autonomous Dashboard</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Styling -->
+    <link rel="stylesheet" href="index.css">
+</head>
+<body class="dark-mode">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <div class="logo-area">
+                <span class="logo-icon">🤖</span>
+                <h1 class="logo-text">Co-Team</h1>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" id="nav-dashboard">
+                    <span class="nav-icon">📊</span> Dashboard
+                </button>
+                <button class="nav-item" id="nav-files">
+                    <span class="nav-icon">📁</span> Workspace Files
+                </button>
+                <button class="nav-item" id="nav-settings">
+                    <span class="nav-icon">⚙️</span> Settings
+                </button>
+            </nav>
+
+            <div class="system-status-widget">
+                <div class="status-indicator">
+                    <span class="status-dot online"></span>
+                    <span class="status-label">Local Server Connected</span>
+                </div>
+                <div class="status-detail">Mode: <span id="status-mode" class="badge">Balanced</span></div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header glass">
+                <div class="header-title-section">
+                    <h2 id="page-title">Agent Workspace Pipeline</h2>
+                    <p class="header-subtitle">Real-time parallel multi-agent coordination cockpit</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btn-refresh-status">🔄 Refresh</button>
+                </div>
+            </header>
+
+            <!-- Content Cards -->
+            <div class="content-viewport">
+                <!-- Dashboard Section -->
+                <section class="viewport-section active" id="section-dashboard">
+                    <!-- Task Input Card -->
+                    <div class="card glass task-input-card">
+                        <h3>Launch Autonomous Run</h3>
+                        <p class="card-desc">Define what task you want Co-Team to code, structure, design, and document. Agents will coordinate in parallel.</p>
+                        <form id="run-task-form" class="task-form">
+                            <div class="input-group">
+                                <input type="text" id="task-input" placeholder="e.g., add utility functions to src/core/fs.ts with full comments" required>
+                                <button type="submit" class="btn btn-primary" id="btn-launch">Launch Agent Team 🚀</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Progress and Pipeline Visualization -->
+                    <div class="pipeline-grid">
+                        <!-- Pipeline Status -->
+                        <div class="card glass pipeline-status-card">
+                            <h3>Active Pipeline States</h3>
+                            <div class="pipeline-flow">
+                                <div class="pipeline-step" id="step-perception">
+                                    <div class="step-icon">👁️</div>
+                                    <div class="step-info">
+                                        <div class="step-name">Perception</div>
+                                        <div class="step-desc">Scanning codebase context</div>
+                                    </div>
+                                    <div class="step-status">Pending</div>
+                                </div>
+                                <div class="pipeline-step" id="step-reasoning">
+                                    <div class="step-icon">🧠</div>
+                                    <div class="step-info">
+                                        <div class="step-name">Reasoning</div>
+                                        <div class="step-desc">Creating architectural plan</div>
+                                    </div>
+                                    <div class="step-status">Pending</div>
+                                </div>
+                                <div class="pipeline-step" id="step-agents">
+                                    <div class="step-icon">👥</div>
+                                    <div class="step-info">
+                                        <div class="step-name">Parallel Specialist Agents</div>
+                                        <div class="step-desc">Coder, Business, Designer, Docs</div>
+                                    </div>
+                                    <div class="step-status">Pending</div>
+                                </div>
+                                <div class="pipeline-step" id="step-evaluation">
+                                    <div class="step-icon">⚖️</div>
+                                    <div class="step-info">
+                                        <div class="step-name">Evaluation</div>
+                                        <div class="step-desc">Running code critic & compile check</div>
+                                    </div>
+                                    <div class="step-status">Pending</div>
+                                </div>
+                                <div class="pipeline-step" id="step-synthesis">
+                                    <div class="step-icon">🎯</div>
+                                    <div class="step-info">
+                                        <div class="step-name">Synthesis & Execution</div>
+                                        <div class="step-desc">Writing final code workspace patches</div>
+                                    </div>
+                                    <div class="step-status">Pending</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Agent Log Stream -->
+                        <div class="card glass logs-card">
+                            <div class="logs-header">
+                                <h3>Agent Stream Log</h3>
+                                <span class="badge" id="log-counter">0 events</span>
+                            </div>
+                            <div class="log-stream-container" id="log-stream">
+                                <div class="log-placeholder">Waiting for task execution to stream...</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Workspace Files Section -->
+                <section class="viewport-section" id="section-files">
+                    <div class="card glass full-width-card">
+                        <h3>Workspace Structure</h3>
+                        <p class="card-desc">Visual overview of files detected within the current working directory.</p>
+                        <div class="workspace-layout">
+                            <div class="file-tree-container">
+                                <h4>Files Listing</h4>
+                                <ul class="file-list" id="workspace-file-list">
+                                    <li class="loading-item">Scanning directory...</li>
+                                </ul>
+                            </div>
+                            <div class="file-details-container">
+                                <h4>Metadata & Properties</h4>
+                                <div id="workspace-details-card" class="details-card">
+                                    <p class="placeholder-text">Select a file to view properties</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings Section -->
+                <section class="viewport-section" id="section-settings">
+                    <div class="card glass settings-card">
+                        <h3>Configuration</h3>
+                        <p class="card-desc">View Co-Team configuration retrieved from `.env` and `.coteam.json` parameters.</p>
+                        <div class="settings-grid" id="settings-container">
+                            <div class="loading-item">Retrieving settings...</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <!-- Dashboard JS -->
+    <script src="dashboard.js"></script>
+</body>
+</html>

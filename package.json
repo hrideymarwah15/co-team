@@ -1,0 +1,37 @@
+{
+  "name": "co-team",
+  "version": "0.5.0",
+  "description": "Co-Team — Multi-Agent AI Coding Team. Core library + CLI + VS Code Extension + Server Dashboard",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "build:core": "npm run build --workspace=packages/core",
+    "build:cli": "npm run build --workspace=packages/cli",
+    "build:server": "npm run build --workspace=packages/server",
+    "build:vscode": "npm run build --workspace=packages/vscode-extension",
+    "dev": "turbo run dev",
+    "dev:cli": "npm run dev --workspace=packages/cli",
+    "dev:server": "npm run dev --workspace=packages/server",
+    "test": "turbo run test",
+    "test:core": "npm run test --workspace=packages/core",
+    "lint": "turbo run lint",
+    "clean": "turbo run clean && rm -rf node_modules/.cache",
+    "package:vscode": "npm run build:vscode && vsce package",
+    "postinstall": "npm run build:core"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.0",
+    "@types/node": "^25.2.3",
+    "vsce": "^2.15.0"
+  },
+  "packageManager": "npm@10.9.2",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

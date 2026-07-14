@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Co-Team — Multi-Agent AI Documentation</title>
+<meta name="description" content="Documentation for Co-Team, the multi-agent AI coding extension for VS Code." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+/* RESET */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* DESIGN TOKENS — Sketch / Brutalist minimal */
+:root{
+  --bg:#ffffff;
+  --fg:#000000;
+  --yellow-bg:#fff9c4;
+  --gray-50:#f9f9f9;
+  --gray-100:#f4f4f4;
+  --gray-200:#e0e0e0;
+  --gray-400:#9e9e9e;
+  --gray-600:#616161;
+  --font:'Inter',system-ui,sans-serif;
+  --mono:'Fira Code',monospace;
+  --sh-sm:3px 3px 0px rgba(0,0,0,1);
+  --sh-md:4px 4px 0px rgba(0,0,0,1);
+  --sh-lg:6px 6px 0px rgba(0,0,0,1);
+  --r-sketch:255px 15px 225px 15px/15px 225px 15px 255px;
+  --r-card:20px 15px 20px 15px;
+  --r-tag:2px 8px 3px 8px/8px 3px 8px 2px;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--fg);
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+/* paper noise */
+body::before{
+  content:"";
+  position:fixed;inset:0;z-index:9999;
+  pointer-events:none;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.container{max-width:900px;margin:0 auto;padding:0 24px}
+
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--gray-100)}
+::-webkit-scrollbar-thumb{background:var(--gray-200);border-radius:3px}
+
+[id]{scroll-margin-top:96px}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:16px;left:0;right:0;z-index:100;
+  display:flex;justify-content:center;padding:0 24px;
+  pointer-events:none;
+}
+.nav-pill{
+  pointer-events:auto;
+  background:rgba(255,255,255,.97);
+  backdrop-filter:blur(14px);
+  border:2px solid var(--fg);
+  padding:10px 28px;
+  display:flex;align-items:center;gap:32px;
+  box-shadow:var(--sh-md);
+  border-radius:var(--r-sketch);
+}
+.nav-logo{
+  font-family:var(--mono);font-weight:900;font-size:14px;
+  color:var(--fg);text-decoration:none;letter-spacing:-.02em;flex-shrink:0;
+}
+.nav-links{display:flex;align-items:center;gap:24px;list-style:none}
+.nav-links a{
+  font-family:var(--mono);font-size:11px;font-weight:700;
+  color:var(--gray-600);text-decoration:none;
+  text-transform:uppercase;letter-spacing:.08em;
+  transition:color .15s;
+}
+.nav-links a:hover{color:var(--fg)}
+
+/* ── HERO ── */
+.hero{
+  padding:160px 0 80px;
+  text-align:center;position:relative;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(#000 1px,transparent 1px),
+    linear-gradient(90deg,#000 1px,transparent 1px);
+  background-size:40px 40px;opacity:.04;pointer-events:none;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.1em;
+  padding:6px 16px;
+  border:2px solid var(--fg);background:var(--yellow-bg);
+  transform:rotate(-1deg);box-shadow:var(--sh-sm);
+  margin-bottom:32px;border-radius:var(--r-tag);
+}
+.dot{
+  width:8px;height:8px;border-radius:50%;background:#22c55e;
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+h1{
+  font-family:var(--mono);
+  font-size:clamp(2.8rem,8vw,5rem);
+  font-weight:900;letter-spacing:-.04em;line-height:1.05;
+  margin-bottom:20px;
+}
+.marker{
+  background-image:linear-gradient(120deg,#ffeb3b88,#ffeb3b88);
+  background-repeat:no-repeat;background-size:100% 45%;
+  background-position:0 90%;
+}
+.hero-sub{
+  font-size:17px;color:var(--gray-600);
+  max-width:540px;margin:0 auto 40px;line-height:1.75;
+}
+.hero-ctas{
+  display:flex;align-items:center;justify-content:center;
+  gap:16px;flex-wrap:wrap;
+}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-weight:700;font-size:13px;
+  letter-spacing:.04em;text-transform:uppercase;
+  padding:12px 24px;border:2px solid var(--fg);
+  text-decoration:none;cursor:pointer;
+  transition:all .15s ease;
+}
+.btn-primary{background:var(--fg);color:var(--bg);box-shadow:var(--sh-md)}
+.btn-primary:hover{background:var(--bg);color:var(--fg);transform:translate(2px,2px);box-shadow:var(--sh-sm)}
+.btn-secondary{background:var(--bg);color:var(--fg);box-shadow:var(--sh-sm)}
+.btn-secondary:hover{background:var(--yellow-bg);transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,1)}
+
+/* ── STATS STICKIES ── */
+.sticky-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:16px;margin-top:56px;
+  max-width:600px;margin-left:auto;margin-right:auto;
+}
+.sticky{
+  background:var(--yellow-bg);border:2px solid var(--fg);
+  padding:22px 12px;text-align:center;
+  box-shadow:var(--sh-md);border-radius:var(--r-sketch);
+  position:relative;transform:rotate(-1.5deg);
+  transition:all .2s;
+}
+.sticky:nth-child(even){transform:rotate(1.5deg)}
+.sticky:hover{transform:rotate(0deg) scale(1.05);box-shadow:var(--sh-lg)}
+.sticky::before{
+  content:"";position:absolute;top:-10px;left:50%;
+  transform:translateX(-50%) rotate(-1deg);
+  width:60px;height:18px;
+  background:rgba(255,255,255,.75);
+  border-left:1px solid var(--gray-200);
+  border-right:1px solid var(--gray-200);
+}
+.sticky-num{
+  font-family:var(--mono);font-size:2rem;font-weight:900;
+  letter-spacing:-.04em;color:var(--fg);line-height:1;margin-bottom:4px;
+}
+.sticky-label{
+  font-family:var(--mono);font-size:9px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.12em;color:var(--gray-600);
+}
+
+/* ── SECTIONS ── */
+section{padding:80px 0}
+section+section{border-top:2px dashed var(--gray-200)}
+
+.section-label{
+  font-family:var(--mono);font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.12em;
+  color:var(--gray-400);margin-bottom:10px;
+}
+.section-title{
+  font-family:var(--mono);
+  font-size:clamp(1.6rem,4vw,2.4rem);
+  font-weight:900;letter-spacing:-.03em;
+  margin-bottom:36px;line-height:1.15;
+}
+
+/* ── CARDS ── */
+.card{
+  background:var(--bg);border:2px solid var(--fg);
+  padding:24px;box-shadow:var(--sh-md);
+  border-radius:var(--r-card);transition:all .2s;
+}
+.card:hover{box-shadow:var(--sh-lg);transform:translate(-2px,-2px)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.card-label{
+  font-family:var(--mono);font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.12em;
+  color:var(--gray-400);margin-bottom:8px;
+}
+.card h3{font-family:var(--mono);font-size:1rem;font-weight:700;letter-spacing:-.01em;margin-bottom:10px}
+.card p{font-size:13px;color:var(--gray-600);line-height:1.65}
+
+/* ── AGENT CARDS ── */
+.agents-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.agent-card{
+  border:2px solid var(--fg);padding:24px;
+  background:var(--bg);box-shadow:var(--sh-sm);
+  transition:all .2s;
+}
+.agent-card:hover{box-shadow:var(--sh-lg);transform:translate(-2px,-2px)}
+.agent-num{
+  font-family:var(--mono);font-size:10px;font-weight:700;
+  color:var(--gray-400);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;
+}
+.agent-name{
+  font-family:var(--mono);font-size:1.05rem;font-weight:900;
+  letter-spacing:-.02em;margin-bottom:8px;
+}
+.agent-tag{
+  display:inline-block;
+  font-family:var(--mono);font-size:9px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.08em;
+  padding:3px 10px;border:2px solid var(--fg);
+  background:var(--yellow-bg);box-shadow:2px 2px 0 rgba(0,0,0,1);
+  margin-bottom:12px;
+}
+.agent-desc{font-size:13px;color:var(--gray-600);line-height:1.6}
+
+/* ── STEP LIST ── */
+.steps{display:flex;flex-direction:column;gap:0}
+.step{
+  display:flex;gap:20px;padding:22px 0;
+  border-bottom:1px dashed var(--gray-200);align-items:flex-start;
+}
+.step:last-child{border-bottom:none}
+.step-num{
+  font-family:var(--mono);font-size:11px;font-weight:900;
+  color:var(--bg);background:var(--fg);
+  width:28px;height:28px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.step-content h4{
+  font-family:var(--mono);font-size:14px;font-weight:700;
+  letter-spacing:-.01em;margin-bottom:4px;
+}
+.step-content p{font-size:13px;color:var(--gray-600);line-height:1.6}
+
+/* ── TABLE ── */
+.tbl{
+  width:100%;border-collapse:collapse;font-size:13px;
+  border:2px solid var(--fg);box-shadow:var(--sh-md);
+}
+.tbl thead{background:var(--fg);color:var(--bg)}
+.tbl thead th{
+  font-family:var(--mono);font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.1em;
+  padding:12px 14px;text-align:left;
+}
+.tbl tbody tr{border-top:1px solid var(--gray-200);transition:background .1s}
+.tbl tbody tr:hover{background:var(--gray-50)}
+.tbl td{padding:11px 14px;vertical-align:top;color:var(--gray-600)}
+.tbl td:first-child{font-family:var(--mono);font-weight:700;color:var(--fg);white-space:nowrap}
+
+/* ── CODE ── */
+pre,code{font-family:var(--mono)}
+pre{
+  background:var(--fg);color:var(--bg);
+  padding:20px 24px;border:2px solid var(--fg);
+  box-shadow:var(--sh-lg);overflow-x:auto;
+  font-size:12.5px;line-height:1.75;border-radius:2px;
+}
+code{
+  font-size:12px;background:var(--gray-100);
+  padding:2px 6px;border:1px solid var(--gray-200);
+}
+pre code{background:none;border:none;font-size:inherit;padding:0}
+
+/* ── TAGS ── */
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{
+  display:inline-block;
+  font-family:var(--mono);font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 10px;border:2px solid var(--fg);
+  background:var(--bg);box-shadow:var(--sh-sm);
+  transition:all .15s;cursor:default;
+}
+.tag:hover{background:var(--fg);color:var(--bg);transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,1)}
+
+/* ── CALLOUT ── */
+.callout{
+  border:2px solid var(--fg);padding:18px 22px;
+  background:var(--yellow-bg);box-shadow:var(--sh-sm);
+  display:flex;gap:14px;align-items:flex-start;
+  border-radius:2px 12px 2px 12px;margin-bottom:28px;
+}
+.callout-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.callout strong{
+  font-family:var(--mono);font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:4px;
+}
+.callout p{font-size:13px;color:var(--gray-600);line-height:1.6}
+
+/* ── DARK SECTION ── */
+.dark-section{background:var(--fg);color:var(--bg);padding:80px 0;border-top:none}
+.dark-section .section-label{color:rgba(255,255,255,.35)}
+.dark-section .section-title{color:var(--bg)}
+.dark-section .tbl thead{background:rgba(255,255,255,.1)}
+.dark-section .tbl tbody tr{border-color:rgba(255,255,255,.08)}
+.dark-section .tbl td{color:rgba(255,255,255,.65)}
+.dark-section .tbl td:first-child{color:var(--bg)}
+.dark-section pre{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);box-shadow:none}
+.dark-section code{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);color:var(--bg)}
+
+/* ── FOOTER ── */
+footer{border-top:2px solid var(--fg);padding:36px 0;text-align:center}
+footer p{font-family:var(--mono);font-size:11px;color:var(--gray-400);letter-spacing:.05em}
+footer a{color:var(--gray-400);text-decoration:underline}
+
+/* ── RESPONSIVE ── */
+@media(max-width:680px){
+  .nav-links{display:none}
+  .nav-pill{gap:0;padding:10px 20px}
+  .hero{padding:110px 0 60px}
+  .sticky-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav aria-label="Main navigation">
+  <div class="nav-pill">
+    <a class="nav-logo" href="#">CO-TEAM</a>
+    <ul class="nav-links" role="list">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#agents">Agents</a></li>
+      <li><a href="#modes">Modes</a></li>
+      <li><a href="#setup">Setup</a></li>
+      <li><a href="#commands">Commands</a></li>
+      <li><a href="#settings">Settings</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="overview">
+  <div class="container">
+    <div class="hero-badge">
+      <span class="dot" aria-hidden="true"></span>
+      v0.2.0 &mdash; VS Code Extension
+    </div>
+    <h1><span class="marker">Multi-Agent</span><br>AI Coding Team</h1>
+    <p class="hero-sub">
+      Co-Team wires six specialized AI agents into a single VS Code sidebar.
+      Smart routing picks the minimal agent set per task —
+      delivering 3&ndash;7&times; token efficiency over single-model pipelines.
+    </p>
+    <div class="hero-ctas">
+      <a href="#setup" class="btn btn-primary">Get Started</a>
+      <a href="#agents" class="btn btn-secondary">View Agents</a>
+    </div>
+    <div class="sticky-grid">
+      <div class="sticky"><div class="sticky-num">6</div><div class="sticky-label">Agents</div></div>
+      <div class="sticky"><div class="sticky-num">5</div><div class="sticky-label">Modes</div></div>
+      <div class="sticky"><div class="sticky-num">3</div><div class="sticky-label">Providers</div></div>
+      <div class="sticky"><div class="sticky-num">7&times;</div><div class="sticky-label">Token Savings</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- HOW IT WORKS -->
+<section id="pipeline">
+  <div class="container">
+    <div class="section-label">// How it works</div>
+    <h2 class="section-title">The Pipeline</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num" aria-hidden="true">1</div>
+        <div class="step-content">
+          <h4>Workspace Scan</h4>
+          <p>The scanner reads open files and project structure, compressing relevant context to ~3&thinsp;000 tokens so every agent understands your codebase before touching it.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num" aria-hidden="true">2</div>
+        <div class="step-content">
+          <h4>Complexity Analysis</h4>
+          <p>The router classifies tasks as <code>turbo</code>, <code>simple</code>, <code>medium</code>, or <code>complex</code> using word count, build signals, and keyword matching &mdash; selecting the minimum viable agent set.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num" aria-hidden="true">3</div>
+        <div class="step-content">
+          <h4>Agent Pipeline</h4>
+          <p>Agents run sequentially. Each receives only compressed summaries (~150&ndash;400&thinsp;tokens) of prior agents &mdash; not raw outputs &mdash; preventing context bloat at scale.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num" aria-hidden="true">4</div>
+        <div class="step-content">
+          <h4>Executive Synthesis</h4>
+          <p>The Executive reads all outputs, validates import consistency and dependency lists, resolves inter-agent conflicts, and produces a single structured <code>FILES_TO_CREATE</code> build plan.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num" aria-hidden="true">5</div>
+        <div class="step-content">
+          <h4>Executor Writes Files</h4>
+          <p>The Executor parses the build plan and writes production-ready files directly into your workspace. No placeholders. No TODOs.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENT PROTOCOL & SYSTEM RULES -->
+<section id="protocol">
+  <div class="container">
+    <div class="section-label">// Agent Protocol</div>
+    <h2 class="section-title">Agent Output Formats & Rules</h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label">System Rules</div>
+        <h3>Global Constraints</h3>
+        <ul style="font-size:13px;color:var(--gray-600);line-height:1.7;margin-bottom:0">
+          <li>Stay in assigned role only. No cross-role logic.</li>
+          <li>Never override or contradict other agents.</li>
+          <li>Return output in strict, role-specific format.</li>
+          <li>All code must be production-ready, never use deprecated APIs.</li>
+          <li>All dependencies must be listed in <code>package.json</code>.</li>
+          <li>Never hardcode secrets or API keys. Use environment variables.</li>
+          <li>Never use placeholder comments or stubs.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-label">Workflow</div>
+        <h3>Agent Pipeline</h3>
+        <ol style="font-size:13px;color:var(--gray-600);line-height:1.7;margin-bottom:0">
+          <li>Planner: Breaks down the task, outputs plan, file tree, dependencies.</li>
+          <li>Coding: Implements code, strict standards, full error handling.</li>
+          <li>Design: Defines UI/UX, accessibility, and responsive patterns.</li>
+          <li>Docs: Writes README, API docs, env tables, troubleshooting.</li>
+          <li>Business: Analyzes market fit, risks, and opportunities.</li>
+          <li>Executive: Synthesizes all outputs, validates, resolves conflicts, outputs <code>FILES_TO_CREATE</code>.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:24px">
+      <span class="callout-icon" aria-hidden="true">&#128221;</span>
+      <div>
+        <strong>Output Formats</strong>
+        <p>Each agent must return output in a strict, structured format. See <a href="#agents">Agents</a> for per-role templates and required sections. The Executive always outputs a <code>FILES_TO_CREATE</code> block for builds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TROUBLESHOOTING & FAQ -->
+<section id="troubleshooting" class="dark-section">
+  <div class="container">
+    <div class="section-label">// Troubleshooting</div>
+    <h2 class="section-title">Common Issues & FAQ</h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label">Agent Errors</div>
+        <h3>Agent output rejected</h3>
+        <p>Check that your prompt matches the required agent format. All required sections must be present, and no extra text is allowed outside the format.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Token Budget</div>
+        <h3>Context too large</h3>
+        <p>Reduce open files or project size. The scanner compresses context to ~3,000 tokens, but very large workspaces may require closing unused files.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Provider Issues</div>
+        <h3>Model not available</h3>
+        <p>Ensure your OpenRouter key is set and Ollama is running if using local mode. The extension will fall back to available providers automatically.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Self-Modification</div>
+        <h3>Patch not applied</h3>
+        <p>All self-improvement suggestions require explicit user approval. Review the diff and accept to apply changes.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:24px">
+      <span class="callout-icon" aria-hidden="true">&#9888;</span>
+      <div>
+        <strong>Still stuck?</strong>
+        <p>Check the <a href="#settings">Settings</a> and <a href="#setup">Setup</a> sections, or file an issue on the project repository.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DESIGN SYSTEM REFERENCE -->
+<section id="designsystem">
+  <div class="container">
+    <div class="section-label">// Design System</div>
+    <h2 class="section-title">Sketch Minimalism & Accessibility</h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label">Visual Language</div>
+        <h3>Sketch Blueprint Aesthetic</h3>
+        <ul style="font-size:13px;color:var(--gray-600);line-height:1.7;margin-bottom:0">
+          <li>Monospace headings, hand-drawn borders, hard drop shadows</li>
+          <li>Yellow marker highlights, sticky note stats, blueprint grid</li>
+          <li>Paper noise overlay, tape/pin decorations, wavy underlines</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-label">Accessibility</div>
+        <h3>WCAG 2.1 AA</h3>
+        <ul style="font-size:13px;color:var(--gray-600);line-height:1.7;margin-bottom:0">
+          <li>Color contrast 4.5:1 minimum for all text</li>
+          <li>Keyboard navigation, focus rings, ARIA labels on icons</li>
+          <li>Screen reader only text for icons and status</li>
+          <li>Reduced motion support for users with motion sensitivity</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:24px">
+      <span class="callout-icon" aria-hidden="true">&#128396;</span>
+      <div>
+        <strong>Design Tokens</strong>
+        <p>See <code>DESIGN_SYSTEM.md</code> for full color, typography, and component specs. All UI follows the sketch/blueprint minimalism and is fully responsive.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENTS -->
+<section id="agents">
+  <div class="container">
+    <div class="section-label">// Agent roles</div>
+    <h2 class="section-title">The Six Agents</h2>
+    <div class="agents-grid">
+
+      <div class="agent-card" style="border-radius:3px 16px 3px 16px">
+        <div class="agent-num">01</div>
+        <div class="agent-name">PLANNER</div>
+        <div class="agent-tag">Strategy</div>
+        <p class="agent-desc">Breaks the task into a concrete execution plan with exact technology choices, complete file tree, dependency versions, and execution order. Does not write code. Token budget: 4&thinsp;096 output.</p>
+      </div>
+
+      <div class="agent-card" style="border-radius:16px 3px 16px 3px">
+        <div class="agent-num">02</div>
+        <div class="agent-name">CODER</div>
+        <div class="agent-tag">Engineering</div>
+        <p class="agent-desc">Produces complete, production-ready TypeScript. Strict types, full error handling, input validation, security headers. No stubs. Largest token budget: 8&thinsp;192 output tokens.</p>
+      </div>
+
+      <div class="agent-card" style="border-radius:3px 16px 3px 16px">
+        <div class="agent-num">03</div>
+        <div class="agent-name">DESIGNER</div>
+        <div class="agent-tag">UI / UX</div>
+        <p class="agent-desc">Defines component hierarchy, exact Tailwind classes, loading / error / empty states, WCAG 2.1 AA accessibility requirements, and mobile-first responsive breakpoints.</p>
+      </div>
+
+      <div class="agent-card" style="border-radius:16px 3px 16px 3px">
+        <div class="agent-num">04</div>
+        <div class="agent-name">DOCS</div>
+        <div class="agent-tag">Documentation</div>
+        <p class="agent-desc">Writes README.md, API docs, environment variable tables, setup instructions, and troubleshooting guides. Every project ships with runnable setup from zero.</p>
+      </div>
+
+      <div class="agent-card" style="border-radius:3px 16px 3px 16px">
+        <div class="agent-num">05</div>
+        <div class="agent-name">BUSINESS</div>
+        <div class="agent-tag">Strategy</div>
+        <p class="agent-desc">Analyzes market fit, monetization paths, competitive risks, and product differentiation. Provides strategic context for engineering trade-offs.</p>
+      </div>
+
+      <div class="agent-card" style="border-radius:16px 3px 16px 3px;background:var(--fg);color:var(--bg)">
+        <div class="agent-num" style="color:rgba(255,255,255,.35)">06</div>
+        <div class="agent-name" style="color:var(--bg)">EXECUTIVE</div>
+        <div class="agent-tag" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:var(--bg)">Final Authority</div>
+        <p class="agent-desc" style="color:rgba(255,255,255,.6)">Reads all agent outputs. Validates every import, dependency, env var, and API contract. Resolves conflicts. Produces the final <code style="background:rgba(255,255,255,.1);border:none">FILES_TO_CREATE</code> block.</p>
+      </div>
+
+    </div>
+    <div class="callout" style="margin-top:24px;margin-bottom:0">
+      <span class="callout-icon" aria-hidden="true">&#9889;</span>
+      <div>
+        <strong>Token Efficiency</strong>
+        <p>Each agent receives compressed summaries of prior agents &mdash; not raw outputs. This prevents context explosion and cuts token usage 3&ndash;7&times; versus naive agent chaining.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODES -->
+<section id="modes" class="dark-section">
+  <div class="container">
+    <div class="section-label">// Routing modes</div>
+    <h2 class="section-title">Five Modes</h2>
+    <table class="tbl">
+      <thead>
+        <tr><th>Mode</th><th>Agents Used</th><th>Provider</th><th>Best For</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>&#9889; turbo</td><td>Executive only (1 call)</td><td>Copilot</td><td>Quick fixes, simple edits</td></tr>
+        <tr><td>&#9878; balanced</td><td>Smart &mdash; by complexity</td><td>Ollama / OpenRouter &rarr; Copilot</td><td>Default &mdash; most tasks</td></tr>
+        <tr><td>&#128293; full</td><td>All 5 specialists + Executive</td><td>Copilot</td><td>Large features, full projects</td></tr>
+        <tr><td>&#127358; free</td><td>Smart &mdash; by complexity</td><td>OpenRouter (free tier)</td><td>Zero Copilot token spend</td></tr>
+        <tr><td>&#127968; local</td><td>Smart &mdash; by complexity</td><td>Ollama (offline)</td><td>Fully private, air-gapped</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:28px">
+      <div class="section-label" style="color:rgba(255,255,255,.35);margin-bottom:12px">// Complexity &rarr; agents selected</div>
+      <pre><code>turbo   &rarr; Executive (1 call)
+simple  &rarr; Planner &rarr; Coder &rarr; Executive
+medium  &rarr; Planner &rarr; Coder &rarr; Designer &rarr; Executive
+complex &rarr; Planner &rarr; Coder &rarr; Designer &rarr; Docs &rarr; Business &rarr; Executive</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- PROVIDERS -->
+<section id="providers">
+  <div class="container">
+    <div class="section-label">// LLM providers</div>
+    <h2 class="section-title">Three Providers</h2>
+    <div class="card-grid">
+
+      <div class="card">
+        <div class="card-label">Primary</div>
+        <h3>GitHub Copilot</h3>
+        <p>Uses VS Code's built-in Copilot Chat API. Best quality for coding tasks. Default for the Coder and Executive agents in balanced mode.</p>
+        <div class="tags"><span class="tag">gpt-4o</span><span class="tag">claude-3.5-sonnet</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Free Tier</div>
+        <h3>OpenRouter</h3>
+        <p>Hundreds of free and cheap models. Used for planning and lower-priority agents in balanced and free modes. Requires a free API key.</p>
+        <div class="tags"><span class="tag">deepseek-r1</span><span class="tag">qwen-2.5-72b</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Offline</div>
+        <h3>Ollama</h3>
+        <p>Fully local inference. Zero API costs. Privacy-first. Auto-detected at <code>localhost:11434</code> &mdash; falls back gracefully if not running.</p>
+        <div class="tags"><span class="tag">deepseek-coder-v2</span><span class="tag">codellama:13b</span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SETUP -->
+<section id="setup">
+  <div class="container">
+    <div class="section-label">// Installation</div>
+    <h2 class="section-title">Get Started</h2>
+    <div class="callout">
+      <span class="callout-icon" aria-hidden="true">&#128203;</span>
+      <div>
+        <strong>Prerequisites</strong>
+        <p>VS Code 1.95+ with the <strong>GitHub Copilot Chat</strong> extension installed and signed in. Co-Team declares it as a required extension dependency.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Install Co-Team</h4>
+          <p>Search <strong>"Co-Team"</strong> in the Extensions panel, or install via VSIX:</p>
+          <pre style="margin-top:10px"><code>code --install-extension co-team-0.2.0.vsix</code></pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Open the Sidebar</h4>
+          <p>Click the <strong>Co-Team robot icon</strong> in the Activity Bar, or open the Command Palette (<code>&#8984;&#8679;P</code>) and run <code>Co-Team: Open Panel</code>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>(Optional) Add OpenRouter Key</h4>
+          <p>Run <code>Co-Team: Set OpenRouter API Key</code> and paste your key from <strong>openrouter.ai/keys</strong> (free tier available).</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>(Optional) Start Ollama</h4>
+          <p>For fully local inference, run <code>ollama serve</code> and pull a model:</p>
+          <pre style="margin-top:10px"><code>ollama pull deepseek-coder-v2</code></pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h4>Pick Your Mode</h4>
+          <p>Set <code>coTeam.mode</code> in VS Code Settings. Start with <strong>balanced</strong> &mdash; it auto-routes by task complexity with no configuration required.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMANDS -->
+<section id="commands">
+  <div class="container">
+    <div class="section-label">// Command palette</div>
+    <h2 class="section-title">Commands</h2>
+    <div class="card-grid">
+
+      <div class="card">
+        <div class="card-label">Primary</div>
+        <h3>Co-Team: Open Panel</h3>
+        <p>Opens the sidebar webview. Equivalent to clicking the Activity Bar icon.</p>
+        <code style="display:block;margin-top:12px">coTeam.start</code>
+      </div>
+
+      <div class="card">
+        <div class="card-label">API Keys</div>
+        <h3>Set OpenRouter API Key</h3>
+        <p>Securely stores your OpenRouter key in VS Code's global config. The key is masked on input and never logged to console.</p>
+        <code style="display:block;margin-top:12px">coTeam.setApiKey</code>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Experimental</div>
+        <h3>Self-Improve</h3>
+        <p>Triggers the self-modification engine. Co-Team reads its own source and proposes concrete improvement patches. Optionally specify a focus subsystem.</p>
+        <code style="display:block;margin-top:12px">coTeam.selfImprove</code>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings">
+  <div class="container">
+    <div class="section-label">// Configuration</div>
+    <h2 class="section-title">Settings Reference</h2>
+    <table class="tbl">
+      <thead>
+        <tr><th>Key</th><th>Type</th><th>Default</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>coTeam.mode</td>
+          <td><code>string</code></td>
+          <td><code>balanced</code></td>
+          <td>Agent routing mode. One of: turbo, balanced, full, free, local.</td>
+        </tr>
+        <tr>
+          <td>coTeam.openRouterApiKey</td>
+          <td><code>string</code></td>
+          <td><code>""</code></td>
+          <td>OpenRouter API key. Free tier at openrouter.ai/keys. Required for free &amp; balanced modes.</td>
+        </tr>
+        <tr>
+          <td>coTeam.ollamaEndpoint</td>
+          <td><code>string</code></td>
+          <td><code>http://localhost:11434</code></td>
+          <td>Ollama API endpoint. Change if running on a custom port or remote host.</td>
+        </tr>
+        <tr>
+          <td>coTeam.ollamaModel</td>
+          <td><code>string</code></td>
+          <td><code>""</code></td>
+          <td>Preferred Ollama model name. Leave blank for auto-detection from running models.</td>
+        </tr>
+      </tbody>
+    </table>
+    <pre style="margin-top:24px"><code>// .vscode/settings.json
+{
+  "coTeam.mode": "balanced",
+  "coTeam.openRouterApiKey": "sk-or-...",
+  "coTeam.ollamaEndpoint": "http://localhost:11434",
+  "coTeam.ollamaModel": "deepseek-coder-v2"
+}</code></pre>
+  </div>
+</section>
+
+<!-- SELF-MOD -->
+<section id="selfmod">
+  <div class="container">
+    <div class="section-label">// Experimental</div>
+    <h2 class="section-title">Self-Modification Engine</h2>
+    <p style="color:var(--gray-600);max-width:600px;font-size:15px;line-height:1.75;margin-bottom:28px">
+      Co-Team can analyze its own source code and propose concrete improvement patches.
+      Run <code>Co-Team: Self-Improve</code> from the Command Palette, optionally specifying
+      a focus area such as <em>orchestrator</em>, <em>agents</em>, or <em>providers</em>.
+    </p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label">Input</div>
+        <h3>Focus Area (optional)</h3>
+        <p>Provide a subsystem keyword &mdash; <em>orchestrator</em>, <em>agents</em>, <em>providers</em>, <em>executor</em> &mdash; or leave blank to auto-select the highest-impact target.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Output</div>
+        <h3>Structured Suggestions</h3>
+        <p>Returns <code>SelfModSuggestion</code> objects: file path, problem description, current code, and proposed replacement ready to apply.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Safety</div>
+        <h3>Review Before Apply</h3>
+        <p>No changes are written until you explicitly approve each suggestion. A diff is shown so you see exactly what changes before accepting.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="arch" class="dark-section">
+  <div class="container">
+    <div class="section-label">// Internal structure</div>
+    <h2 class="section-title">Source Architecture</h2>
+    <pre><code>src/
+&#9500;&#9472;&#9472; extension.ts              # Activation, commands, status bar registration
+&#9500;&#9472;&#9472; orchestrator.ts           # Pipeline: scan &rarr; route &rarr; agents &rarr; executive &rarr; execute
+&#9500;&#9472;&#9472; promptLoader.ts           # Reads agents.md at runtime (hot-reload of prompts)
+&#9474;
+&#9500;&#9472;&#9472; agents/
+&#9474;   &#9492;&#9472;&#9472; base.ts               # BaseAgent &mdash; token-budgeted, provider-routed runner
+&#9474;
+&#9500;&#9472;&#9472; context/
+&#9474;   &#9500;&#9472;&#9472; workspace.ts          # WorkspaceScanner &mdash; reads files &amp; project structure
+&#9474;   &#9492;&#9472;&#9472; compressor.ts         # Compressor &mdash; builds compressed context strings
+&#9474;
+&#9500;&#9472;&#9472; executive/
+&#9474;   &#9492;&#9472;&#9472; executive.ts          # Synthesizes all agent outputs into build plan
+&#9474;
+&#9500;&#9472;&#9472; executor/
+&#9474;   &#9492;&#9472;&#9472; executor.ts           # Parses FILES_TO_CREATE, writes files to disk
+&#9474;
+&#9500;&#9472;&#9472; memory/
+&#9474;   &#9492;&#9472;&#9472; memory.ts             # Persists task + conversation history
+&#9474;
+&#9500;&#9472;&#9472; providers/
+&#9474;   &#9500;&#9472;&#9472; copilot.ts            # GitHub Copilot Chat API adapter
+&#9474;   &#9500;&#9472;&#9472; openrouter.ts         # OpenRouter REST API adapter
+&#9474;   &#9500;&#9472;&#9472; ollama.ts             # Ollama local API adapter
+&#9474;   &#9500;&#9472;&#9472; router.ts             # Complexity analysis &amp; provider selection
+&#9474;   &#9492;&#9472;&#9472; types.ts              # LLMMessage, TokenUsage, Mode, Complexity, etc.
+&#9474;
+&#9500;&#9472;&#9472; selfmod/
+&#9474;   &#9492;&#9472;&#9472; selfmod.ts            # SelfModEngine &mdash; reads own source, proposes patches
+&#9474;
+&#9492;&#9472;&#9472; webview/
+    &#9492;&#9472;&#9472; CoTeamViewProvider.ts # Sidebar UI, message passing, progress events</code></pre>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <p>Co-Team v0.2.0 &mdash; Multi-Agent AI for VS Code &mdash; Requires <a href="https://marketplace.visualstudio.com/items?itemName=GitHub.copilot-chat" target="_blank" rel="noopener">GitHub Copilot Chat</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
